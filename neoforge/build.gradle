@@ -48,12 +48,13 @@ neoForge {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
-
+/* 若准备启用数据驱动的话，请把这个注释删除掉或者换main标签里的模板
         data {
             data()
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
             programArguments.addAll '--mod', mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
+ */
     }
 
     // Mixin配置

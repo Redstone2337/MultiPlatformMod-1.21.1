@@ -10,7 +10,9 @@ def mod_id = project.mod_id
 
 fabricApi {
     configureDataGeneration {
-        client = true
+        // 若准备开启数据生成，请将这里的false改为true或者换main分支的模板，
+        // 第55行还有需要删除注释的，或者直接使用main分支的模板
+        client = false
     }
 }
 
@@ -51,6 +53,7 @@ loom {
         }
 
         // 数据生成配置 - 输出到通用模块（为双平台生成数据）
+        /* 若准备启用数据驱动的话，请把这个注释删除掉或者换main标签里的模板
         datagenClient {
             inherit client
             name "Data Generation"
@@ -59,6 +62,7 @@ loom {
             vmArg "-Dfabric-api.datagen.modid=${mod_id}"
             runDir "build/datagen"
         }
+        */
     }
 
     mods {

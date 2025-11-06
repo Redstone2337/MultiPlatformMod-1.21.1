@@ -20,9 +20,6 @@
     ],
     "client": [
       "com.example.mod.fabric.FabricModClient"
-    ],
-    "fabric-datagen": [
-      "com.example.mod.fabric.FabricModDataGenerator"
     ]
   },
   "mixins": [
