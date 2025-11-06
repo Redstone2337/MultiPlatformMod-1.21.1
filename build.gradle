@@ -1,0 +1,115 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+// 获取项目属性
+def minecraft_version = project.minecraft_version
+def mod_version = project.mod_version
+def maven_group = project.maven_group
+
+def common_project = project(':common')
+
+def fabric_enabled = project.hasProperty('fabric_enabled') ? project.fabric_enabled == 'true' : true
+def neoforge_enabled = project.hasProperty('neoforge_enabled') ? project.neoforge_enabled == 'true' : true
+
+allprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+
+    version = mod_version
+    group = maven_group
+
+    repositories {
+        mavenCentral()
+        maven { url 'https://maven.fabricmc.net' }
+        maven { url 'https://maven.neoforged.net/releases' }
+        maven { url 'https://maven.parchmentmc.org' }
+        maven { url 'https://maven.terraformersmc.com/releases' }
+        maven { url 'https://maven.blamejared.com' }
+        maven { url 'https://maven.shedaniel.me' }
+        maven { url 'https://maven.k-4u.nl' }
+        maven { url 'https://jitpack.io' }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        sourceCompatibility = targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    java {
+        withSourcesJar()
+        withJavadocJar()
+    }
+
+    jar {
+        from('LICENSE') {
+            rename { "${it}_${project.archivesBaseName}" }
+        }
+    }
+}
+
+subprojects {
+    version = rootProject.version
+    group = rootProject.group
+}
+
+// 配置所有子项目的依赖关系
+configure(subprojects.findAll { it.name != 'common' }) {
+    dependencies {
+        implementation project(':common')
+    }
+}
+
+// 构建所有平台的任务
+task buildAll {
+    group = 'build'
+    description = 'Builds all platform modules'
+    
+    if (fabric_enabled) {
+        dependsOn ':fabric:build'
+    }
+    if (neoforge_enabled) {
+        dependsOn ':neoforge:build'
+    }
+}
+
+// 清理所有平台的任务
+task cleanAll {
+    group = 'build'
+    description = 'Cleans all platform modules'
+    
+    if (fabric_enabled) {
+        dependsOn ':fabric:clean'
+    }
+    if (neoforge_enabled) {
+        dependsOn ':neoforge:clean'
+    }
+}
+
+// 发布任务
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+// 任务依赖关系
+if (fabric_enabled) {
+    project(':fabric').afterEvaluate {
+        buildAll.dependsOn it.tasks.build
+    }
+}
+
+if (neoforge_enabled) {
+    project(':neoforge').afterEvaluate {
+        buildAll.dependsOn it.tasks.build
+    }
+}

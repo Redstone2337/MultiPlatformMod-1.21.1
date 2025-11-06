@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "MultiPlatform Mod",
+  "description": "A multi-platform Minecraft mod supporting both Fabric and NeoForge",
+  "authors": [
+    "Redstone233"
+  ],
+  "contact": {
+    "homepage": "https://github.com/yourusername/multiplatformmod",
+    "sources": "https://github.com/yourusername/multiplatformmod"
+  },
+  "license": "MIT",
+  "icon": "assets/${mod_id}/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.mod.fabric.FabricMod"
+    ],
+    "client": [
+      "com.example.mod.fabric.FabricModClient"
+    ],
+    "fabric-datagen": [
+      "com.example.mod.fabric.FabricModDataGenerator"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
+  }
+}

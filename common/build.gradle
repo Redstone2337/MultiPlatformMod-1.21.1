@@ -1,0 +1,100 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+// 获取项目属性
+def minecraft_version = project.minecraft_version
+def mod_id = project.mod_id
+
+dependencies {
+    // 跨平台日志库
+    compileOnly "org.slf4j:slf4j-api:2.0.9"
+
+    // Minecraft和映射
+    compileOnly "org.parchmentmc.data:parchment-${minecraft_version}:${rootProject.parchment_mappings_version}@zip"
+    
+    // Mixin
+    implementation "org.spongepowered:mixin:${rootProject.mixin_version}"
+    annotationProcessor "org.spongepowered:mixin:${rootProject.mixin_version}:processor"
+}
+
+// 资源处理
+processResources {
+    inputs.property "version", rootProject.version
+    inputs.property "mod_id", mod_id
+    
+    filesMatching("*.mixins.json") {
+        expand "mod_id": mod_id
+    }
+}
+
+// Java编译配置
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    
+    // Mixin注解处理器
+    options.annotationProcessorPath = configurations.annotationProcessor
+    
+    // 编译参数
+    options.compilerArgs.addAll([
+        '-Xlint:deprecation',
+        '-Xlint:unchecked',
+        '-parameters'
+    ])
+}
+
+// JAR配置
+jar {
+    from('LICENSE') {
+        rename { "${it}_${rootProject.archivesBaseName}" }
+    }
+    
+    // 包含Mixin信息
+    manifest {
+        attributes(
+            "MixinConfigs": "${mod_id}.mixins.json",
+            "MixinEnvironment": "true"
+        )
+    }
+}
+
+// 发布配置
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+
+            artifactId = "${mod_id}-common"
+/* 如果你准备发布到maven库的话，可以删掉这个注释
+            pom {
+                name = "${rootProject.mod_name} (Fabric)"
+                description = "Fabric module for ${rootProject.mod_name}"
+                url = "https://github.com/yourusername/${mod_id}"
+
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                    }
+                }
+
+                developers {
+                    developer {
+                        id = 'developer'
+                        name = 'Developer Name'
+                        email = 'developer@example.com'
+                    }
+                }
+            }
+            */
+        }
+    }
+}

@@ -1,0 +1,20 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+        maven { url 'https://maven.fabricmc.net' }
+        maven { url 'https://maven.neoforged.net/releases' }
+        maven { url 'https://maven.parchmentmc.org' }
+    }
+    plugins {
+        id 'fabric-loom' version fabric_loom_version
+        id 'net.neoforged.moddev' version '2.0.115'
+    }
+}
+
+rootProject.name = 'MultiPlatformMod-1.21.1'
+
+// 包含所有子模块
+include 'common'
+include 'fabric'
+include 'neoforge'

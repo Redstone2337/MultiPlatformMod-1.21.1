@@ -1,0 +1,159 @@
+plugins {
+    id 'net.neoforged.moddev'
+    id 'maven-publish'
+}
+
+// 获取项目属性
+def minecraft_version = project.minecraft_version
+def neoforge_version = project.neoforge_version
+def parchment_mappings_version = project.parchment_mappings_version
+def parchment_minecraft_version = project.parchment_minecraft_version
+
+def mod_id = rootProject.mod_id
+
+dependencies {
+    // 依赖common模块
+    implementation project(':common')
+
+    // NeoForge
+    implementation "net.neoforged:neoforge:${neoforge_version}"
+
+    // 可选依赖
+    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_config_version}"
+}
+
+// NeoForge配置
+neoForge {
+    version = neoforge_version
+
+    parchment {
+        mappingsVersion = parchment_mappings_version
+        minecraftVersion = parchment_minecraft_version
+    }
+
+    // 运行配置
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            server()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            programArgument '--nogui'
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            data()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            programArguments.addAll '--mod', mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    // Mixin配置
+    /*
+    mixin {
+        config "${mod_id}.mixins.json"
+    }*/
+}
+
+// 资源处理
+processResources {
+    inputs.property "version", rootProject.version
+    inputs.property "mod_id", mod_id
+    inputs.property "minecraft_version", minecraft_version
+    inputs.property "neoforge_version", neoforge_version
+
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand([
+            "version": rootProject.version,
+            "mod_id": mod_id,
+            "minecraft_version": minecraft_version,
+            "neoforge_version": neoforge_version,
+            "mod_name": rootProject.mod_name,
+            "mod_description": rootProject.mod_description,
+            "maven_group": rootProject.maven_group
+        ])
+    }
+}
+
+// Java编译配置
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+
+    // 编译参数
+    options.compilerArgs.addAll([
+        '-Xlint:deprecation',
+        '-Xlint:unchecked',
+        '-parameters'
+    ])
+}
+
+// JAR配置
+jar {
+    from('LICENSE') {
+        rename { "${it}_${rootProject.archivesBaseName}" }
+    }
+
+    manifest {
+        attributes([
+            "Specification-Title": rootProject.mod_name,
+            "Specification-Vendor": rootProject.maven_group,
+            "Specification-Version": rootProject.version,
+            "Implementation-Title": rootProject.mod_name,
+            "Implementation-Version": rootProject.version,
+            "Implementation-Vendor": rootProject.maven_group,
+            "MixinConfigs": "${mod_id}.mixins.json",
+            "FMLModType": "GAMELIBRARY"
+        ])
+    }
+
+    finalizedBy 'reobfJar'
+}
+
+
+// 发布配置
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+
+            artifactId = "${mod_id}-fabric"
+/* 如果你准备发布到maven库的话，可以删掉这个注释
+            pom {
+                name = "${mod_name} (Fabric)"
+                description = "Fabric module for ${mod_name}"
+                url = "https://github.com/yourusername/${mod_id}"
+
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                    }
+                }
+
+                developers {
+                    developer {
+                        id = 'developer'
+                        name = 'Developer Name'
+                        email = 'developer@example.com'
+                    }
+                }
+            }
+            */
+        }
+    }
+}

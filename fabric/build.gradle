@@ -1,0 +1,159 @@
+plugins {
+    id 'fabric-loom'
+    id 'maven-publish'
+}
+
+// 获取项目属性
+def minecraft_version = project.minecraft_version
+def mod_id = project.mod_id
+
+
+fabricApi {
+    configureDataGeneration {
+        client = true
+    }
+}
+
+dependencies {
+    // 依赖common模块
+    implementation project(':common')
+    
+    // Minecraft和Fabric
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    
+    // Fabric API
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_version}"
+    
+    // 可选依赖
+    modImplementation "com.terraformersmc:modmenu:${rootProject.modmenu_version}"
+    modApi("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_config_version}") {
+        exclude(group: "net.fabricmc.fabric-api")
+    }
+}
+
+loom {
+    runs {
+        client {
+            client()
+            configName = "Fabric Client"
+            ideConfigGenerated(true)
+            runDir = "run/client"
+        }
+
+        server {
+            server()
+            configName = "Fabric Server"
+            ideConfigGenerated(true)
+            runDir = "run/server"
+            programArgs '--nogui'
+        }
+
+        // 数据生成配置 - 输出到通用模块（为双平台生成数据）
+        datagenClient {
+            inherit client
+            name "Data Generation"
+            vmArg "-Dfabric-api.datagen"
+            vmArg "-Dfabric-api.datagen.output-dir=${file("../common/src/generated/resources")}"
+            vmArg "-Dfabric-api.datagen.modid=${mod_id}"
+            runDir "build/datagen"
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    mixin {
+        defaultRefmapName = "${mod_id}.refmap.json"
+    }
+}
+
+// 资源处理
+processResources {
+    inputs.property "version", rootProject.version
+    inputs.property "mod_id", mod_id
+    inputs.property "minecraft_version", minecraft_version
+    inputs.property "fabric_loader_version", rootProject.loader_version
+    inputs.property "fabric_api_version", rootProject.fabric_version
+    
+    filesMatching("fabric.mod.json") {
+        expand([
+            "version": rootProject.version,
+            "mod_id": mod_id,
+            "minecraft_version": minecraft_version,
+            "fabric_loader_version": rootProject.loader_version,
+            "fabric_api_version": rootProject.fabric_version
+        ])
+    }
+}
+
+// Java编译配置
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    
+    // 编译参数
+    options.compilerArgs.addAll([
+        '-Xlint:deprecation',
+        '-Xlint:unchecked',
+        '-parameters'
+    ])
+}
+
+// JAR配置
+jar {
+    from('LICENSE') {
+        rename { "${it}_${rootProject.archivesBaseName}" }
+    }
+    
+    // 包含Mixin信息
+    manifest {
+        attributes(
+            "MixinConfigs": "${mod_id}.mixins.json",
+            "MixinEnvironment": "true"
+        )
+    }
+}
+
+// 发布配置
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+            
+            artifactId = "${mod_id}-fabric"
+         /* 如果你准备发布到maven库的话，可以删掉这个注释
+            pom {
+                name = "${rootProject.mod_name} (Fabric)"
+                description = "Fabric module for ${rootProject.mod_name}"
+                url = "https://github.com/yourusername/${mod_id}"
+                
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                    }
+                }
+                
+                developers {
+                    developer {
+                        id = 'developer'
+                        name = 'Developer Name'
+                        email = 'developer@example.com'
+                    }
+                }
+            }
+            */
+        }
+    }
+}

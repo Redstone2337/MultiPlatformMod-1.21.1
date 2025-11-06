@@ -1,0 +1,79 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# IntelliJ IDEA
+out/
+.idea_modules/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Minecraft
+run/
+logs/
+crash-reports/
+saves/
+screenshots/
+resourcepacks/
+config/
+options.txt
+servers.dat
+hotbar.nbt
+
+# Mod开发
+src/generated/resources/.cache/
+*.accesswidener
+*.toml
+*.properties
+!gradle.properties
+
+# 临时文件
+*.tmp
+*.temp
+
+# 其他
+lib/
+repo/
+*.log
+
+# 忽略特定平台的构建输出
+fabric/build/libs/
+neoforge/build/libs/
+common/build/libs/
+
+# 但保留源文件
+!**/src/
+!**/resources/
+!**/build.gradle
+!**/gradle.properties
